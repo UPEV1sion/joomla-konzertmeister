@@ -1,0 +1,94 @@
+<?php
+defined('_JEXEC') or die;
+
+use Joomla\CMS\HTML\HTMLHelper;
+
+$icsEsc = static fn ($s) => str_replace(['\\', ';', ',', "\r\n", "\n", "\r"], ['\\\\', '\\;', '\\,', '\\n', '\\n', ''], (string) $s);
+?>
+<?php if (empty($events)) : ?>
+    <p>Keine Termine gefunden.</p>
+<?php else : ?>
+<ul class="km-events list-unstyled">
+<?php foreach ($events as $e) :
+    $allDay  = !empty($e->timeUndefined);
+    $startTs = strtotime($e->start);
+    $endTs   = !empty($e->end) ? strtotime($e->end) : $startTs + 7200;
+
+    if ($allDay) {
+        $day   = substr($e->start, 0, 10);
+        $d1    = str_replace('-', '', $day);
+        $d2    = (new \DateTime($day))->modify('+1 day')->format('Ymd');
+        $dtStart = 'DTSTART;VALUE=DATE:' . $d1;
+        $dtEnd   = 'DTEND;VALUE=DATE:' . $d2;
+        $gDates  = $d1 . '/' . $d2;
+    } else {
+        $s = gmdate('Ymd\THis\Z', $startTs);
+        $en = gmdate('Ymd\THis\Z', $endTs);
+        $dtStart = 'DTSTART:' . $s;
+        $dtEnd   = 'DTEND:' . $en;
+        $gDates  = $s . '/' . $en;
+    }
+
+    $format   = $allDay ? 'D, d.m.Y' : 'D, d.m.Y H:i';
+    $name     = (string) ($e->name ?? '');
+    $locName  = (string) ($e->location->name ?? '');
+    $locFull  = (string) ($e->location->formattedAddress ?? $locName);
+    $url      = (string) ($e->publicSharingUrl ?? '');
+
+    $ics = implode("\r\n", array_filter([
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Konzertmeister Joomla Modul//DE',
+        'BEGIN:VEVENT',
+        'UID:km-' . ($e->id ?? $startTs) . '@konzertmeister',
+        'DTSTAMP:' . gmdate('Ymd\THis\Z'),
+        $dtStart,
+        $dtEnd,
+        'SUMMARY:' . $icsEsc($name),
+        $locFull !== '' ? 'LOCATION:' . $icsEsc($locFull) : null,
+        $url !== '' ? 'URL:' . $url : null,
+        'END:VEVENT',
+        'END:VCALENDAR',
+    ])) . "\r\n";
+
+    $gUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+        . '&text=' . rawurlencode($name)
+        . '&dates=' . $gDates
+        . ($locFull !== '' ? '&location=' . rawurlencode($locFull) : '');
+?>
+    <li class="mb-3">
+        <strong><?php echo htmlspecialchars($name, ENT_QUOTES); ?></strong><br>
+        <?php echo HTMLHelper::_('date', $e->start, $format); ?>
+        <?php if ($locName !== '') : ?>
+            · <?php echo htmlspecialchars($locName, ENT_QUOTES); ?>
+        <?php endif; ?>
+        <br>
+        <button type="button" class="btn btn-sm btn-outline-secondary km-ics"
+                data-ics="<?php echo htmlspecialchars(rawurlencode($ics), ENT_QUOTES); ?>"
+                data-filename="termin-<?php echo (int) ($e->id ?? $startTs); ?>.ics">
+            In Kalender speichern (.ics)
+        </button>
+        <a class="btn btn-sm btn-outline-secondary" href="<?php echo htmlspecialchars($gUrl, ENT_QUOTES); ?>"
+           target="_blank" rel="noopener">Google Kalender</a>
+    </li>
+<?php endforeach; ?>
+</ul>
+<script>
+if (!window.kmIcsInit) {
+    window.kmIcsInit = true;
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.km-ics');
+        if (!btn) { return; }
+        var blob = new Blob([decodeURIComponent(btn.dataset.ics)], {type: 'text/calendar;charset=utf-8'});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = btn.dataset.filename || 'termin.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+}
+</script>
+<?php endif; ?>

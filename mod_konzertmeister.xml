@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="module" client="site" method="upgrade">
+    <name>Konzertmeister Termine</name>
+    <version>1.0.0</version>
+    <namespace path="src">Musikverein\Module\Konzertmeister</namespace>
+    <files>
+        <folder module="mod_konzertmeister">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+    </files>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="api_key" type="password" label="API Key" />
+                <field name="endpoint" type="text" label="Endpoint (Pfad oder Terminlisten-Link)" />
+                <field name="limit" type="number" label="Anzahl" default="10" />
+                <field name="cache" type="number" label="Cache (Minuten)" default="15" />
+                <field name="types" type="text" label="Termintyp-IDs" default="1,2" description="1 = Probe, 2 = Auftritt, 3 = Sonstiges (kommagetrennt)" />
+            </fieldset>
+        </fields>
+    </config>
+</extension>
