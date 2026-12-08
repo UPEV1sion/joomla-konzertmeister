@@ -1,4 +1,4 @@
-# mod_konzertmeister
+# mod\_konzertmeister
 
 Joomla 4/5+ site module displaying [Konzertmeister](https://konzertmeister.app) appointments with caching, `de-DE`/`en-GB` translations, and `.ics`/Google Calendar export.
 
@@ -22,4 +22,4 @@ Joomla 4/5+ site module displaying [Konzertmeister](https://konzertmeister.app) 
 
 ## License
 
-GNU General Public License version 2 or later — see [LICENSE](LICENSE) for details.
+GNU General Public License version 2 or later. See [LICENSE](LICENSE) for details.
