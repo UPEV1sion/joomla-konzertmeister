@@ -11,7 +11,11 @@ class Dispatcher extends AbstractModuleDispatcher
     protected function getLayoutData(): array
     {
         $data = parent::getLayoutData();
-        $data['events'] = (new KonzertmeisterHelper())->getEvents($data['params']);
+        $all  = (new KonzertmeisterHelper())->getEvents($data['params']);
+
+        $data['events']     = $all['upcoming'];
+        $data['pastEvents'] = $all['past'];
+
         return $data;
     }
 }

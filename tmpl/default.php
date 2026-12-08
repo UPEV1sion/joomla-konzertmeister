@@ -3,76 +3,104 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
 
+$show = $params->get('show', 'upcoming');
+
 $icsEsc = static fn ($s) => str_replace(['\\', ';', ',', "\r\n", "\n", "\r"], ['\\\\', '\\;', '\\,', '\\n', '\\n', ''], (string) $s);
+
+$sections = [];
+if ($show === 'upcoming' || $show === 'both' || $show === 'year') {
+    $sections[] = ['Kommende Termine', $events, true];
+}
+if ($show === 'past' || $show === 'both') {
+    $sections[] = ['Vergangene Termine', $pastEvents, false];
+}
 ?>
-<?php if (empty($events)) : ?>
-    <p>Keine Termine gefunden.</p>
-<?php else : ?>
-<ul class="km-events list-unstyled">
-<?php foreach ($events as $e) :
-    $allDay  = !empty($e->timeUndefined);
-    $startTs = strtotime($e->start);
-    $endTs   = !empty($e->end) ? strtotime($e->end) : $startTs + 7200;
+<style>
+.km-events .km-past { opacity: .5; }
+.km-events .km-past strong { font-weight: normal; }
+</style>
+<?php foreach ($sections as [$title, $list, $withCal]) : ?>
+    <?php if ($show === 'both') : ?>
+        <h3><?php echo $title; ?></h3>
+    <?php endif; ?>
 
-    if ($allDay) {
-        $day   = substr($e->start, 0, 10);
-        $d1    = str_replace('-', '', $day);
-        $d2    = (new \DateTime($day))->modify('+1 day')->format('Ymd');
-        $dtStart = 'DTSTART;VALUE=DATE:' . $d1;
-        $dtEnd   = 'DTEND;VALUE=DATE:' . $d2;
-        $gDates  = $d1 . '/' . $d2;
-    } else {
-        $s = gmdate('Ymd\THis\Z', $startTs);
-        $en = gmdate('Ymd\THis\Z', $endTs);
-        $dtStart = 'DTSTART:' . $s;
-        $dtEnd   = 'DTEND:' . $en;
-        $gDates  = $s . '/' . $en;
-    }
+    <?php if (empty($list)) : ?>
+        <p>Keine Termine gefunden.</p>
+    <?php else : ?>
+    <ul class="km-events list-unstyled">
+    <?php foreach ($list as $e) :
+        $allDay  = !empty($e->timeUndefined);
+        $startTs = strtotime($e->start);
+        $endTs   = !empty($e->end) ? strtotime($e->end) : $startTs + 7200;
+        $cal     = $withCal && $startTs >= time() - 86400;
+        $format  = $allDay ? 'D, d.m.Y' : 'D, d.m.Y H:i';
+        $name    = (string) ($e->name ?? '');
+        $locName = (string) ($e->location->name ?? '');
+        $locFull = (string) ($e->location->formattedAddress ?? $locName);
+        $url     = (string) ($e->publicSharingUrl ?? '');
+        $isPast  = $allDay ? $startTs < strtotime('today') : $endTs < time();
 
-    $format   = $allDay ? 'D, d.m.Y' : 'D, d.m.Y H:i';
-    $name     = (string) ($e->name ?? '');
-    $locName  = (string) ($e->location->name ?? '');
-    $locFull  = (string) ($e->location->formattedAddress ?? $locName);
-    $url      = (string) ($e->publicSharingUrl ?? '');
+        if ($cal) {
+            if ($allDay) {
+                $day     = substr($e->start, 0, 10);
+                $d1      = str_replace('-', '', $day);
+                $d2      = (new \DateTime($day))->modify('+1 day')->format('Ymd');
+                $dtStart = 'DTSTART;VALUE=DATE:' . $d1;
+                $dtEnd   = 'DTEND;VALUE=DATE:' . $d2;
+                $gDates  = $d1 . '/' . $d2;
+            } else {
+                $s       = gmdate('Ymd\THis\Z', $startTs);
+                $en      = gmdate('Ymd\THis\Z', $endTs);
+                $dtStart = 'DTSTART:' . $s;
+                $dtEnd   = 'DTEND:' . $en;
+                $gDates  = $s . '/' . $en;
+            }
 
-    $ics = implode("\r\n", array_filter([
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Konzertmeister Joomla Modul//DE',
-        'BEGIN:VEVENT',
-        'UID:km-' . ($e->id ?? $startTs) . '@konzertmeister',
-        'DTSTAMP:' . gmdate('Ymd\THis\Z'),
-        $dtStart,
-        $dtEnd,
-        'SUMMARY:' . $icsEsc($name),
-        $locFull !== '' ? 'LOCATION:' . $icsEsc($locFull) : null,
-        $url !== '' ? 'URL:' . $url : null,
-        'END:VEVENT',
-        'END:VCALENDAR',
-    ])) . "\r\n";
+            $ics = implode("\r\n", array_filter([
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Konzertmeister Joomla Modul//DE',
+                'BEGIN:VEVENT',
+                'UID:km-' . ($e->id ?? $startTs) . '@konzertmeister',
+                'DTSTAMP:' . gmdate('Ymd\THis\Z'),
+                $dtStart,
+                $dtEnd,
+                'SUMMARY:' . $icsEsc($name),
+                $locFull !== '' ? 'LOCATION:' . $icsEsc($locFull) : null,
+                $url !== '' ? 'URL:' . $url : null,
+                'END:VEVENT',
+                'END:VCALENDAR',
+            ])) . "\r\n";
 
-    $gUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
-        . '&text=' . rawurlencode($name)
-        . '&dates=' . $gDates
-        . ($locFull !== '' ? '&location=' . rawurlencode($locFull) : '');
-?>
-    <li class="mb-3">
-        <strong><?php echo htmlspecialchars($name, ENT_QUOTES); ?></strong><br>
-        <?php echo HTMLHelper::_('date', $e->start, $format); ?>
-        <?php if ($locName !== '') : ?>
-            · <?php echo htmlspecialchars($locName, ENT_QUOTES); ?>
-        <?php endif; ?>
-        <br>
-        <button type="button" class="btn btn-sm btn-outline-secondary km-ics"
-                data-ics="<?php echo htmlspecialchars(rawurlencode($ics), ENT_QUOTES); ?>"
-                data-filename="termin-<?php echo (int) ($e->id ?? $startTs); ?>.ics">
-            In Kalender speichern (.ics)
-        </button>
-        <a class="btn btn-sm btn-outline-secondary" href="<?php echo htmlspecialchars($gUrl, ENT_QUOTES); ?>"
-           target="_blank" rel="noopener">Google Kalender</a>
-    </li>
+            $gUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+                . '&text=' . rawurlencode($name)
+                . '&dates=' . $gDates
+                . ($locFull !== '' ? '&location=' . rawurlencode($locFull) : '');
+        }
+    ?>
+        <li class="mb-3<?php echo $isPast ? ' km-past' : ''; ?>">
+            <strong><?php echo htmlspecialchars($name, ENT_QUOTES); ?></strong><br>
+            <?php echo HTMLHelper::_('date', $e->start, $format); ?>
+            <?php if ($locName !== '') : ?>
+                · <?php echo htmlspecialchars($locName, ENT_QUOTES); ?>
+            <?php endif; ?>
+
+            <?php if ($cal) : ?>
+                <br>
+                <button type="button" class="btn btn-sm btn-outline-secondary km-ics"
+                        data-ics="<?php echo htmlspecialchars(rawurlencode($ics), ENT_QUOTES); ?>"
+                        data-filename="termin-<?php echo (int) ($e->id ?? $startTs); ?>.ics">
+                    In Kalender speichern (.ics)
+                </button>
+                <a class="btn btn-sm btn-outline-secondary" href="<?php echo htmlspecialchars($gUrl, ENT_QUOTES); ?>"
+                   target="_blank" rel="noopener">Google Kalender</a>
+            <?php endif; ?>
+        </li>
+    <?php endforeach; ?>
+    </ul>
+    <?php endif; ?>
 <?php endforeach; ?>
-</ul>
+
 <script>
 if (!window.kmIcsInit) {
     window.kmIcsInit = true;
@@ -91,4 +119,3 @@ if (!window.kmIcsInit) {
     });
 }
 </script>
-<?php endif; ?>
