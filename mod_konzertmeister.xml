@@ -1,35 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="module" client="site" method="upgrade">
-    <name>Konzertmeister Termine</name>
+    <name>MOD_KONZERTMEISTER_XML_NAME</name>
     <author>Emanuel Schäffer</author>
     <authorEmail>emanuel.schaeffer@proton.me</authorEmail>
     <creationDate>2026-12</creationDate>
-    <copyright>Copyright (C) 2026 Emanuel Schäffer. Alle Rechte vorbehalten.</copyright>
+    <copyright>Copyright (C) 2026 Emanuel Schäffer. All rights reserved.</copyright>
     <license>GNU General Public License version 2 or later</license>
     <version>1.1.0</version>
-    <description>Fetches and Displays Appointments from the Konzertmeister API.</description>
+    <description>MOD_KONZERTMEISTER_XML_DESCRIPTION</description>
     <namespace path="src">Musikverein\Module\Konzertmeister</namespace>
     <files>
         <folder module="mod_konzertmeister">services</folder>
         <folder>src</folder>
         <folder>tmpl</folder>
     </files>
+    <languages folder="language">
+        <language tag="de-DE">de-DE/mod_konzertmeister.ini</language>
+        <language tag="de-DE">de-DE/mod_konzertmeister.sys.ini</language>
+        <language tag="en-GB">en-GB/mod_konzertmeister.ini</language>
+        <language tag="en-GB">en-GB/mod_konzertmeister.sys.ini</language>
+    </languages>
     <config>
         <fields name="params">
             <fieldset name="basic">
-                <field name="api_key" type="password" label="API Key" />
-                <field name="endpoint" type="text" label="Endpoint (Pfad oder Terminlisten-Link)" default="/api/v4/org/m2m/appointments" />
-                <field name="types" type="text" label="Termintyp-IDs" default="1,2"
-                       description="1 = Probe, 2 = Auftritt, 3 = Sonstiges, 6 = Information (kommagetrennt)" />
-                <field name="show" type="list" label="Anzeige" default="upcoming">
-                    <option value="upcoming">Nur kommende Termine</option>
-                    <option value="past">Nur vergangene Termine</option>
-                    <option value="both">Kommende und vergangene Termine</option>
-                    <option value="year">Ganzes aktuelles Jahr (Januar bis Dezember)</option>
+                <field
+                    name="api_key"
+                    type="password"
+                    label="MOD_KONZERTMEISTER_FIELD_API_KEY_LABEL"
+                />
+                <field
+                    name="endpoint"
+                    type="text"
+                    label="MOD_KONZERTMEISTER_FIELD_ENDPOINT_LABEL"
+                    default="/api/v4/org/m2m/appointments"
+                />
+                <field
+                    name="types"
+                    type="text"
+                    label="MOD_KONZERTMEISTER_FIELD_TYPES_LABEL"
+                    description="MOD_KONZERTMEISTER_FIELD_TYPES_DESC"
+                    default="1,2"
+                />
+                <field
+                    name="show"
+                    type="list"
+                    label="MOD_KONZERTMEISTER_FIELD_SHOW_LABEL"
+                    default="upcoming"
+                >
+                    <option value="upcoming">MOD_KONZERTMEISTER_OPTION_SHOW_UPCOMING</option>
+                    <option value="past">MOD_KONZERTMEISTER_OPTION_SHOW_PAST</option>
+                    <option value="both">MOD_KONZERTMEISTER_OPTION_SHOW_BOTH</option>
+                    <option value="year">MOD_KONZERTMEISTER_OPTION_SHOW_YEAR</option>
                 </field>
-                <field name="past_days" type="number" label="Vergangene Termine: Zeitraum (Tage zurück)" default="90" />
-                <field name="limit" type="number" label="Anzahl (nicht im Jahresmodus)" default="10" />
-                <field name="cache" type="number" label="Cache (Minuten)" default="15" />
+                <field
+                    name="past_days"
+                    type="number"
+                    label="MOD_KONZERTMEISTER_FIELD_PAST_DAYS_LABEL"
+                    default="90"
+                />
+                <field
+                    name="limit"
+                    type="number"
+                    label="MOD_KONZERTMEISTER_FIELD_LIMIT_LABEL"
+                    default="10"
+                />
+                <field
+                    name="cache"
+                    type="number"
+                    label="MOD_KONZERTMEISTER_FIELD_CACHE_LABEL"
+                    default="15"
+                />
             </fieldset>
         </fields>
     </config>
