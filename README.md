@@ -4,7 +4,7 @@ Joomla 4/5+ site module displaying [Konzertmeister](https://konzertmeister.app) 
 
 ## Install
 
-1. Zip the whole `mod_konzertmeister` folder. (Linux: `zip -r mod_konzertmeister.zip . -x ".git/*"`)
+1. Zip whole project into `mod_konzertmeister.zip`. (Linux: `zip -r mod_konzertmeister.zip . -x ".git/*"`)
 2. Install via System $\to$ Install $\to$ Extensions in Joomla.
 3. Configure and publish the module under Content $\to$ Site Modules.
 
