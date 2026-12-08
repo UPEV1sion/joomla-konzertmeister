@@ -1,25 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="module" client="site" method="upgrade">
-    <name>MOD_KONZERTMEISTER_XML_NAME</name>
+    <name>Konzertmeister</name>
     <author>Emanuel Schäffer</author>
     <authorEmail>emanuel.schaeffer@proton.me</authorEmail>
     <creationDate>2026-12</creationDate>
     <copyright>Copyright (C) 2026 Emanuel Schäffer. All rights reserved.</copyright>
     <license>GNU General Public License version 2 or later</license>
     <version>1.1.0</version>
-    <description>MOD_KONZERTMEISTER_XML_DESCRIPTION</description>
+    <description>Fetches and Displays Konzertmeister Appointments</description>
     <namespace path="src">Orchestra\Module\Konzertmeister</namespace>
     <files>
         <folder module="mod_konzertmeister">services</folder>
+        <folder>language</folder>
         <folder>src</folder>
         <folder>tmpl</folder>
     </files>
-    <languages folder="language">
-        <language tag="de-DE">de-DE/mod_konzertmeister.ini</language>
-        <language tag="de-DE">de-DE/mod_konzertmeister.sys.ini</language>
-        <language tag="en-GB">en-GB/mod_konzertmeister.ini</language>
-        <language tag="en-GB">en-GB/mod_konzertmeister.sys.ini</language>
-    </languages>
     <config>
         <fields name="params">
             <fieldset name="basic">
