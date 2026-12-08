@@ -17,13 +17,14 @@ along with this program; if not, see
 <https://www.gnu.org/licenses/>.
 */
 
-namespace Musikverein\Module\Konzertmeister\Site\Helper;
+namespace Orchestra\Module\Konzertmeister\Site\Helper;
 
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Http\HttpFactory;
+use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
 class KonzertmeisterHelper
@@ -149,7 +150,10 @@ class KonzertmeisterHelper
                 $response = $http->get($url, ['Accept' => 'application/json'], 10);
             }
         } catch (\Throwable $e) {
-            Factory::getApplication()->enqueueMessage('Konzertmeister Fehler: ' . $e->getMessage(), 'error');
+            Factory::getApplication()->enqueueMessage(
+                Text::sprintf('MOD_KONZERTMEISTER_ERROR_REQUEST', $e->getMessage()),
+                'error'
+            );
             return [];
         }
 
@@ -158,7 +162,7 @@ class KonzertmeisterHelper
 
         if ($status !== 200) {
             Factory::getApplication()->enqueueMessage(
-                'Konzertmeister HTTP ' . $status . ': ' . substr($bodyText, 0, 300),
+                Text::sprintf('MOD_KONZERTMEISTER_ERROR_HTTP', $status, substr($bodyText, 0, 300)),
                 'warning'
             );
             return [];

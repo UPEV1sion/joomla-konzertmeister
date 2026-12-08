@@ -20,6 +20,7 @@ along with this program; if not, see
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 $show = $params->get('show', 'upcoming');
 
@@ -27,10 +28,10 @@ $icsEsc = static fn ($s) => str_replace(['\\', ';', ',', "\r\n", "\n", "\r"], ['
 
 $sections = [];
 if ($show === 'upcoming' || $show === 'both' || $show === 'year') {
-    $sections[] = ['Kommende Termine', $events, true];
+    $sections[] = [Text::_('MOD_KONZERTMEISTER_SECTION_UPCOMING'), $events, true];
 }
 if ($show === 'past' || $show === 'both') {
-    $sections[] = ['Vergangene Termine', $pastEvents, false];
+    $sections[] = [Text::_('MOD_KONZERTMEISTER_SECTION_PAST'), $pastEvents, false];
 }
 ?>
 <style>
@@ -39,11 +40,11 @@ if ($show === 'past' || $show === 'both') {
 </style>
 <?php foreach ($sections as [$title, $list, $withCal]) : ?>
     <?php if ($show === 'both') : ?>
-        <h3><?php echo $title; ?></h3>
+        <h3><?php echo htmlspecialchars($title, ENT_QUOTES); ?></h3>
     <?php endif; ?>
 
     <?php if (empty($list)) : ?>
-        <p>Keine Termine gefunden.</p>
+        <p><?php echo Text::_('MOD_KONZERTMEISTER_NO_EVENTS'); ?></p>
     <?php else : ?>
     <ul class="km-events list-unstyled">
     <?php foreach ($list as $e) :
@@ -77,7 +78,7 @@ if ($show === 'past' || $show === 'both') {
             $ics = implode("\r\n", array_filter([
                 'BEGIN:VCALENDAR',
                 'VERSION:2.0',
-                'PRODID:-//Konzertmeister Joomla Modul//DE',
+                'PRODID:-//' . $icsEsc(Text::_('MOD_KONZERTMEISTER_ICS_PRODID')) . '//DE',
                 'BEGIN:VEVENT',
                 'UID:km-' . ($e->id ?? $startTs) . '@konzertmeister',
                 'DTSTAMP:' . gmdate('Ymd\THis\Z'),
@@ -108,10 +109,10 @@ if ($show === 'past' || $show === 'both') {
                 <button type="button" class="btn btn-sm btn-outline-secondary km-ics"
                         data-ics="<?php echo htmlspecialchars(rawurlencode($ics), ENT_QUOTES); ?>"
                         data-filename="termin-<?php echo (int) ($e->id ?? $startTs); ?>.ics">
-                    In Kalender speichern (.ics)
+                    <?php echo Text::_('MOD_KONZERTMEISTER_SAVE_ICS'); ?>
                 </button>
                 <a class="btn btn-sm btn-outline-secondary" href="<?php echo htmlspecialchars($gUrl, ENT_QUOTES); ?>"
-                   target="_blank" rel="noopener">Google Kalender</a>
+                   target="_blank" rel="noopener"><?php echo Text::_('MOD_KONZERTMEISTER_GOOGLE_CALENDAR'); ?></a>
             <?php endif; ?>
         </li>
     <?php endforeach; ?>

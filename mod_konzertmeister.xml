@@ -8,7 +8,7 @@
     <license>GNU General Public License version 2 or later</license>
     <version>1.1.0</version>
     <description>MOD_KONZERTMEISTER_XML_DESCRIPTION</description>
-    <namespace path="src">Musikverein\Module\Konzertmeister</namespace>
+    <namespace path="src">Orchestra\Module\Konzertmeister</namespace>
     <files>
         <folder module="mod_konzertmeister">services</folder>
         <folder>src</folder>

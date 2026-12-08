@@ -27,7 +27,7 @@ use Joomla\DI\ServiceProviderInterface;
 return new class implements ServiceProviderInterface {
     public function register(Container $container): void
     {
-        $container->registerServiceProvider(new ModuleDispatcherFactoryServiceProvider('\\Musikverein\\Module\\Konzertmeister'));
+        $container->registerServiceProvider(new ModuleDispatcherFactoryServiceProvider('\\Orchestra\\Module\\Konzertmeister'));
         $container->registerServiceProvider(new ModuleServiceProvider());
     }
 };

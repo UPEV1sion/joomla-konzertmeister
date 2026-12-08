@@ -17,12 +17,12 @@ along with this program; if not, see
 <https://www.gnu.org/licenses/>.
 */
 
-namespace Musikverein\Module\Konzertmeister\Site\Dispatcher;
+namespace Orchestra\Module\Konzertmeister\Site\Dispatcher;
 
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
-use Musikverein\Module\Konzertmeister\Site\Helper\KonzertmeisterHelper;
+use Orchestra\Module\Konzertmeister\Site\Helper\KonzertmeisterHelper;
 
 class Dispatcher extends AbstractModuleDispatcher
 {
