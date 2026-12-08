@@ -4,10 +4,10 @@
     <author>Emanuel Schäffer</author>
     <authorEmail>emanuel.schaeffer@proton.me</authorEmail>
     <creationDate>2026-12</creationDate>
-    <copyright>Copyright (C) 2026 MV Marbach. Alle Rechte vorbehalten.</copyright>
+    <copyright>Copyright (C) 2026 Emanuel Schäffer. Alle Rechte vorbehalten.</copyright>
     <license>GNU General Public License version 2 or later</license>
     <version>1.1.0</version>
-    <description>Zeigt Proben und Auftritte aus Konzertmeister an.</description>
+    <description>Fetches and Displays Appointments from the Konzertmeister API.</description>
     <namespace path="src">Musikverein\Module\Konzertmeister</namespace>
     <files>
         <folder module="mod_konzertmeister">services</folder>
